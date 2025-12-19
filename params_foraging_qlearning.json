@@ -1,0 +1,20 @@
+{
+  "ambiente": "foraging",
+  "largura": 12,
+  "altura": 12,
+  "num_agentes": 1,
+  "modo": "learning",
+  "num_episodios": 1000,
+  "max_passos": 200,
+  "usar_visualizacao": false,
+  "num_recursos": 8,
+  "seed": 42,
+  "raio_visao": 3,
+  "tipo_agente": "qlearning",
+  "alpha": 0.3,
+  "gamma": 0.95,
+  "epsilon": 1.0,
+  "gamma_desconto": 0.99,
+  "ficheiro_metricas": "metricas_foraging_qlearning.csv",
+  "ficheiro_qtable": "qtable_foraging.json"
+}

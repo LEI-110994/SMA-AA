@@ -1,0 +1,14 @@
+{
+  "ambiente": "farol",
+  "largura": 10,
+  "altura": 10,
+  "num_agentes": 1,
+  "modo": "test",
+  "num_episodios": 100,
+  "max_passos": 200,
+  "usar_visualizacao": true,
+  "usar_obstaculos": true,
+  "tipo_agente": "greedy",
+  "gamma_desconto": 0.99,
+  "ficheiro_metricas": "metricas_farol_greedy.csv"
+}

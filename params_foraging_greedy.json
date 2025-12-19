@@ -1,0 +1,13 @@
+{
+  "ambiente": "foraging",
+  "largura": 12,
+  "altura": 12,
+  "num_agentes": 3,
+  "modo": "test",
+  "num_episodios": 30,
+  "max_passos": 200,
+  "usar_visualizacao": true,
+  "num_recursos": 8,
+  "tipo_agente": "greedy",
+  "ficheiro_metricas": "metricas_foraging_greedy.csv"
+}
