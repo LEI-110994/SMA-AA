@@ -60,4 +60,4 @@ python analise.py metricas_farol_qlearning.csv metricas_farol_test.csv metricas_
 
 ## Autores
 
-Desenvolvido por AA46.
+Projeto desenvolvido por AA46 (Duarte Clemente 110994, Tomás Leal 111491, Gonçalo Silva 123275).
