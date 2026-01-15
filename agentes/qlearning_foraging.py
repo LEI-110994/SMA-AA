@@ -14,9 +14,9 @@ class AgenteQLearningForaging(Agente):
         super().__init__(agente_id)
         self.alpha = alpha
         self.gamma = gamma
-        self.epsilon = 1.0 # Decay starts from 1.0
-        self.epsilon_min = 0.05
-        self.epsilon_decay = 0.9995
+        self.epsilon = 1.0  # Decay starts from 1.0
+        self.epsilon_min = 0.1  # Aumentado para manter mais exploração
+        self.epsilon_decay = 0.99995  # Decay mais lento para melhor exploração
         
         # State: (carrying, target_dx_sinal, target_dy_sinal, obs_up, obs_down, obs_left, obs_right)
         self.q: Dict[Tuple[bool, int, int, int, int, int, int], Dict[Tuple[int, int], float]] = {}
@@ -66,17 +66,20 @@ class AgenteQLearningForaging(Agente):
         if random.random() < prob_random:
             return random.choice(self._todas_acoes())
 
+        # Seleção greedy determinística
         melhor_a = None
         melhor_q = -1e9
-        accoes_baralhadas = self._todas_acoes()
-        random.shuffle(accoes_baralhadas)
-        for a in accoes_baralhadas:
+        # Iteração determinística (ordem fixa) para comportamento consistente
+        for a in self._todas_acoes():
             q = self._q_valor(estado, a)
             if q > melhor_q:
                 melhor_q = q
                 melhor_a = a
+        
+        # Se nenhuma ação foi escolhida, usa a primeira
         if melhor_a is None:
-            melhor_a = random.choice(self._todas_acoes())
+            melhor_a = self._todas_acoes()[0]
+        
         return melhor_a
 
     def age(self) -> Accao:

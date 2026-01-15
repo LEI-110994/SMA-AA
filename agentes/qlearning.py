@@ -13,8 +13,8 @@ class AgenteQLearningFarol(Agente):
         self.alpha = alpha
         self.gamma = gamma
         self.epsilon = 1.0  # Começar com exploração total em modo learning
-        self.epsilon_min = 0.05
-        self.epsilon_decay = 0.9995
+        self.epsilon_min = 0.1  # Aumentado para manter mais exploração
+        self.epsilon_decay = 0.99995  # Decay mais lento para melhor exploração
         # State: (dx_sinal, dy_sinal, obs_cima, obs_baixo, obs_esq, obs_dir)
         self.q: Dict[Tuple[int, int, int, int, int, int], Dict[Tuple[int, int], float]] = {}
         self.ultima_acao: Accao | None = None
@@ -31,28 +31,6 @@ class AgenteQLearningFarol(Agente):
 
     def _q_valor(self, estado, accao) -> float:
         return self.q.get(estado, {}).get(accao, 0.0)
-
-    def _escolher_acao(self, estado) -> Tuple[int, int]:
-        # Em modo learning, usamos o epsilon que decai
-        # Em modo test, usamos epsilon=0 (greedy puro)
-        prob_random = self.epsilon if self.modo == "learning" else 0.0
-        
-        if random.random() < prob_random:
-            return random.choice(self._todas_acoes())
-
-        # greedy
-        melhor_a = None
-        melhor_q = -1e9
-        accoes_baralhadas = self._todas_acoes()
-        random.shuffle(accoes_baralhadas)
-        for a in accoes_baralhadas:
-            q = self._q_valor(estado, a)
-            if q > melhor_q:
-                melhor_q = q
-                melhor_a = a
-        if melhor_a is None:
-            melhor_a = random.choice(self._todas_acoes())
-        return melhor_a
 
     def age(self) -> Accao:
         if self.ultima_obs is None:
@@ -156,23 +134,18 @@ class AgenteQLearningFarol(Agente):
         if random.random() < prob_random:
             return random.choice(self._todas_acoes())
 
-        # Verificar se conhecemos o estado (apenas para debug em modo test)
-        if self.modo == "test" and estado not in self.q:
-            # Se não conhecemos, vai ser aleatório devido ao shuffle abaixo
-            # print(f"Estado desconhecido: {estado}") # Descomentar se necessário
-            pass
-
-        # greedy
+        # Seleção greedy determinística
         melhor_a = None
         melhor_q = -1e9
-        # para desempate, baralhamos as acções
-        accoes_baralhadas = self._todas_acoes()
-        random.shuffle(accoes_baralhadas)
-        for a in accoes_baralhadas:
+        # Iteração determinística (ordem fixa) para comportamento consistente
+        for a in self._todas_acoes():
             q = self._q_valor(estado, a)
             if q > melhor_q:
                 melhor_q = q
                 melhor_a = a
+        
+        # Se nenhuma ação foi escolhida (nunca deveria acontecer), usa a primeira
         if melhor_a is None:
-            melhor_a = random.choice(self._todas_acoes())
+            melhor_a = self._todas_acoes()[0]
+        
         return melhor_a

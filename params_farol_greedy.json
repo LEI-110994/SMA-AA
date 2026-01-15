@@ -3,12 +3,12 @@
   "largura": 10,
   "altura": 10,
   "num_agentes": 1,
-  "modo": "test",
-  "num_episodios": 100,
+  "modo": "learning",
+  "num_episodios": 500,
   "max_passos": 200,
-  "usar_visualizacao": true,
+  "usar_visualizacao": false,
   "usar_obstaculos": true,
   "tipo_agente": "greedy",
-  "gamma_desconto": 0.99,
+  "gamma_desconto": 0.95,
   "ficheiro_metricas": "metricas_farol_greedy.csv"
 }

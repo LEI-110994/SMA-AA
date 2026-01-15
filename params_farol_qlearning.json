@@ -4,7 +4,7 @@
   "altura": 10,
   "num_agentes": 1,
   "modo": "learning",
-  "num_episodios": 1000,
+  "num_episodios": 5000,
   "max_passos": 200,
   "usar_visualizacao": false,
   "usar_obstaculos": true,

@@ -4,17 +4,17 @@ Este projeto implementa um simulador modular de Agentes Autónomos em Python, de
 
 O sistema permite comparar o desempenho de agentes com **Políticas Fixas (Greedy)** contra agentes com **Aprendizagem por Reforço (Q-Learning)** em dois ambientes distintos.
 
-## 🌍 Cenários Implementados
+## Cenários Implementados
 
 1.  **Farol (Navegação):** O agente deve encontrar um alvo fixo contornando obstáculos.
 2.  **Foraging (Recoleção):** O agente deve recolher recursos e levá-los ao ninho num tempo limitado.
 
-## 🤖 Agentes
+## Agentes
 
 *   **Agente Greedy:** Segue heurísticas simples baseadas na perceção imediata.
 *   **Agente Q-Learning:** Aprende uma política de atuação através de tentativa e erro, utilizando uma Q-Table e sensores de visão limitada.
 
-## 🚀 Como Executar
+## Como Executar
 
 ### Pré-requisitos
 *   Python 3.8+
@@ -50,7 +50,7 @@ Para gerar gráficos comparativos de recompensa e passos:
 python analise.py metricas_farol_qlearning.csv metricas_farol_test.csv metricas_foraging_qlearning.csv metricas_foraging_test.csv
 ```
 
-## 📊 Estrutura do Projeto
+## Estrutura do Projeto
 
 *   `agentes/`: Lógica dos agentes (Greedy, Q-Learning) e sensores.
 *   `ambientes/`: Definição dos mundos (Farol, Foraging).
@@ -58,6 +58,6 @@ python analise.py metricas_farol_qlearning.csv metricas_farol_test.csv metricas_
 *   `visualizacao/`: Interface gráfica simples.
 *   `params_*.json`: Ficheiros de configuração.
 
-## 📝 Autores
+## Autores
 
-Desenvolvido por [Teu Nome/Grupo].
+Desenvolvido por AA46.
