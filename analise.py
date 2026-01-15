@@ -49,6 +49,15 @@ def gerar_titulo_descritivo(nome_ficheiro):
         
     return f"{ambiente} - {agente} [{modo}]"
 
+def calcular_ema(dados, alpha=0.05):
+    """Calcula a Média Móvel Exponencial (EMA) para suavizar os dados."""
+    if not dados:
+        return []
+    ema = [dados[0]]
+    for i in range(1, len(dados)):
+        ema.append(alpha * dados[i] + (1 - alpha) * ema[-1])
+    return ema
+
 def plot_metrics(csv_file):
     if not os.path.exists(csv_file):
         print(f"Ficheiro {csv_file} não encontrado.")
@@ -64,27 +73,9 @@ def plot_metrics(csv_file):
     recompensa_media = sum(recompensas) / len(recompensas)
     passos_medios = sum(passos_lista) / len(passos_lista)
     
-    num_pontos = len(episodios)
-    if num_pontos > 200:
-        tamanho_grupo = max(1, num_pontos // 100)
-        eps_plot = []
-        rec_plot = []
-        passos_plot = []
-        
-        for i in range(0, num_pontos, tamanho_grupo):
-            fim = i + tamanho_grupo
-            chunk_recs = recompensas[i:fim]
-            chunk_passos = passos_lista[i:fim]
-            if chunk_recs:
-                eps_plot.append(episodios[min(fim-1, num_pontos-1)])
-                rec_plot.append(sum(chunk_recs) / len(chunk_recs))
-                passos_plot.append(sum(chunk_passos) / len(chunk_passos))
-        subtitulo = f"(Dados agrupados a cada {tamanho_grupo} episódios)"
-    else:
-        eps_plot = episodios
-        rec_plot = recompensas
-        passos_plot = passos_lista
-        subtitulo = "(Dados Completos)"
+    # Calcular EMA para suavização (alpha menor = mais suave)
+    recompensas_ema = calcular_ema(recompensas, alpha=0.02)
+    passos_ema = calcular_ema(passos_lista, alpha=0.02)
 
     # Taxa de Sucesso
     sucessos = 0
@@ -110,21 +101,27 @@ def plot_metrics(csv_file):
 
     # Gráfico 1: Recompensa
     plt.subplot(1, 2, 1)
-    plt.plot(eps_plot, rec_plot, label='Recompensa', color='blue', linewidth=1.5)
-    plt.axhline(y=recompensa_media, color='r', linestyle='--', alpha=0.7, label=f'Média Global ({recompensa_media:.1f})')
+    # Dados originais (transparentes)
+    plt.plot(episodios, recompensas, color='lightblue', alpha=0.3, linewidth=0.5, label='Dados por episódio')
+    # Tendência suavizada (sólida)
+    plt.plot(episodios, recompensas_ema, color='blue', linewidth=2, label='Tendência (EMA)')
+    plt.axhline(y=recompensa_media, color='r', linestyle='--', alpha=0.7, label=f'Média ({recompensa_media:.1f})')
     plt.xlabel('Episódio')
     plt.ylabel('Recompensa')
-    plt.title(f'Evolução da Recompensa\n{subtitulo}')
+    plt.title('Evolução da Recompensa')
     plt.legend()
     plt.grid(True, alpha=0.3)
 
     # Gráfico 2: Passos
     plt.subplot(1, 2, 2)
-    plt.plot(eps_plot, passos_plot, label='Passos', color='orange', linewidth=1.5)
-    plt.axhline(y=passos_medios, color='r', linestyle='--', alpha=0.7, label=f'Média Global ({passos_medios:.1f})')
+    # Dados originais (transparentes)
+    plt.plot(episodios, passos_lista, color='moccasin', alpha=0.3, linewidth=0.5, label='Dados por episódio')
+    # Tendência suavizada (sólida)
+    plt.plot(episodios, passos_ema, color='darkorange', linewidth=2, label='Tendência (EMA)')
+    plt.axhline(y=passos_medios, color='r', linestyle='--', alpha=0.7, label=f'Média ({passos_medios:.1f})')
     plt.xlabel('Episódio')
     plt.ylabel('Nº Passos')
-    plt.title(f'Evolução do Nº de Passos\n{subtitulo}')
+    plt.title('Evolução do Nº de Passos')
     plt.legend()
     plt.grid(True, alpha=0.3)
 

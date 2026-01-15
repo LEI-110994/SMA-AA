@@ -54,7 +54,7 @@ class AgenteQLearningFarol(Agente):
 
         novo_estado = self._discretizar_estado(self.ultima_obs)
 
-            accoes = self._todas_acoes()
+        accoes = self._todas_acoes()
         max_q_novo = max(self._q_valor(novo_estado, a) for a in accoes)
 
         q_atual = self._q_valor(self.ultimo_estado, self.ultima_acao.direccao)

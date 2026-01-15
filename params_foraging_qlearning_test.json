@@ -4,7 +4,7 @@
   "altura": 12,
   "num_agentes": 1,
   "modo": "test",
-  "num_episodios": 1000,
+  "num_episodios": 2000,
   "max_passos": 200,
   "usar_visualizacao": false,
   "num_recursos": 8,

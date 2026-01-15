@@ -34,10 +34,8 @@ class MotorDeSimulacao:
         self.hist_passos = []
 
         for a in self.agentes:
-        for a in self.agentes:
             a.modo = self.modo
-
-
+            
     @classmethod
     def cria(cls, nome_do_ficheiro_parametros: str) -> "MotorDeSimulacao":
         with open(nome_do_ficheiro_parametros, "r", encoding="utf-8") as f:
