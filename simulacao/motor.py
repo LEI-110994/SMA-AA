@@ -16,7 +16,7 @@ class MotorDeSimulacao:
                  ficheiro_qtable: str | None):
         self.ambiente = ambiente
         self.agentes = agentes
-        self.modo = modo  # "learning" ou "test"
+        self.modo = modo
         self.num_episodios = num_episodios
         self.max_passos = max_passos
         self.usar_visualizacao = usar_visualizacao
@@ -29,23 +29,20 @@ class MotorDeSimulacao:
             largura, altura = self.ambiente.tamanho()
             self.viewer = GridViewer(largura, altura, cell_size=25)
 
-        # métricas muito simples
         self.hist_total_recompensa = []
         self.hist_recompensa_descontada = []
         self.hist_passos = []
 
-        # informar agentes sobre o modo
+        for a in self.agentes:
         for a in self.agentes:
             a.modo = self.modo
 
-    # --- interface pedida no enunciado ---
 
     @classmethod
     def cria(cls, nome_do_ficheiro_parametros: str) -> "MotorDeSimulacao":
         with open(nome_do_ficheiro_parametros, "r", encoding="utf-8") as f:
             params = json.load(f)
 
-        # SEED FIXA: Garante que o mapa gerado é igual no treino e no teste
         if "seed" in params:
             print(f"Definindo seed aleatória: {params['seed']}")
             random.seed(params["seed"])
@@ -69,11 +66,8 @@ class MotorDeSimulacao:
                     usar_visualizacao, gamma_desconto, ficheiro_metricas,
                     ficheiro_qtable)
 
-        # informar agentes sobre o modo
         for a in motor.agentes:
             a.modo = motor.modo
-            # se estivermos em modo de teste e existir uma Q-table gravada,
-            # tentamos carregá-la para os agentes que suportem esse método
             if motor.modo == "test" and motor.ficheiro_qtable:
                 if hasattr(a, "carregar_qtable"):
                     try:
@@ -93,7 +87,7 @@ class MotorDeSimulacao:
             total_recompensa = 0.0
             recompensa_descontada = 0.0
             passos = 0
-            indice_accao = 0  # usado para o expoente de desconto
+            indice_accao = 0
 
             self.ambiente.reset(self.agentes)
 
@@ -114,7 +108,6 @@ class MotorDeSimulacao:
 
                     total_recompensa += recompensa
 
-                    # recompensa descontada (por accao)
                     factor = self.gamma_desconto ** indice_accao
                     recompensa_descontada += factor * recompensa
                     indice_accao += 1
@@ -125,7 +118,6 @@ class MotorDeSimulacao:
                 passos += 1
 
                 if self.viewer is not None:
-                    # nesta versão desenhamos sempre, não está optimizado
                     self.viewer.desenhar(self.ambiente, self.agentes)
 
             self.hist_total_recompensa.append(total_recompensa)
@@ -139,7 +131,6 @@ class MotorDeSimulacao:
                 f"passos={passos}"
             )
 
-            # registo em ficheiro CSV (um simples append por episódio)
             if self.ficheiro_metricas:
                 escrever_header = not os.path.exists(self.ficheiro_metricas)
                 try:
@@ -159,10 +150,8 @@ class MotorDeSimulacao:
                             passos,
                         ])
                 except OSError:
-                    # se não conseguirmos escrever, simplesmente ignoramos o erro
                     pass
 
-        # se estivermos em modo learning, tentamos gravar Q-table para agentes que o suportem
         if self.modo == "learning" and self.ficheiro_qtable:
             for a in self.agentes:
                 if hasattr(a, "guardar_qtable"):
@@ -173,7 +162,6 @@ class MotorDeSimulacao:
                         print(f"Erro ao guardar Q-table: {e}")
                     break
 
-        # resumo final
         if self.hist_total_recompensa:
             media_recompensa = sum(self.hist_total_recompensa) / len(self.hist_total_recompensa)
             media_passos = sum(self.hist_passos) / len(self.hist_passos)

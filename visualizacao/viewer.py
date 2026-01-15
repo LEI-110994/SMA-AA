@@ -24,13 +24,11 @@ class GridViewer:
         )
         self.canvas.pack()
 
-        # pequeno truque para manter a janela responsiva
         self.root.update()
 
     def desenhar(self, ambiente, agentes):
         self.canvas.delete("all")
 
-        # desenhar células do ambiente; assumimos interface semelhante aos ambientes definidos
         if hasattr(ambiente, "grid"):
             for y in range(ambiente.altura):
                 for x in range(ambiente.largura):
@@ -51,7 +49,6 @@ class GridViewer:
                     y1 = y0 + self.cell_size
                     self.canvas.create_rectangle(x0, y0, x1, y1, fill=cor, outline="grey")
 
-        # desenhar agentes por cima
         if hasattr(ambiente, "pos_agentes"):
             for i, agente in enumerate(agentes):
                 if agente not in ambiente.pos_agentes:

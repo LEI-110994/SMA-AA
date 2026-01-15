@@ -14,11 +14,10 @@ class AgenteQLearningForaging(Agente):
         super().__init__(agente_id)
         self.alpha = alpha
         self.gamma = gamma
-        self.epsilon = 1.0  # Decay starts from 1.0
-        self.epsilon_min = 0.1  # Aumentado para manter mais exploração
-        self.epsilon_decay = 0.99995  # Decay mais lento para melhor exploração
+        self.epsilon = 1.0
+        self.epsilon_min = 0.1
+        self.epsilon_decay = 0.99995
         
-        # State: (carrying, target_dx_sinal, target_dy_sinal, obs_up, obs_down, obs_left, obs_right)
         self.q: Dict[Tuple[bool, int, int, int, int, int, int], Dict[Tuple[int, int], float]] = {}
         self.ultima_acao: Accao | None = None
         self.ultimo_estado: Tuple[bool, int, int, int, int, int, int] | None = None
@@ -33,13 +32,10 @@ class AgenteQLearningForaging(Agente):
         x, y = obs.dados["pos"]
         visao = obs.dados["visao"]
         
-        # Extrair obstáculos da visão 3x3 (1 = obstáculo, 0 = livre/recurso/ninho)
-        # visao[0][1] é Cima (dy=-1)
-        # visao[2][1] é Baixo (dy=1)
-        # visao[1][0] é Esquerda (dx=-1)
-        # visao[1][2] é Direita (dx=1)
-        
-        # Nota: assumimos que OBSTACULO=1. Se for outro valor, ajustar.
+        obs_up = 1 if visao[0][1] == 1 else 0
+        obs_down = 1 if visao[2][1] == 1 else 0
+        obs_left = 1 if visao[1][0] == 1 else 0
+        obs_right = 1 if visao[1][2] == 1 else 0
         obs_up = 1 if visao[0][1] == 1 else 0
         obs_down = 1 if visao[2][1] == 1 else 0
         obs_left = 1 if visao[1][0] == 1 else 0
@@ -66,17 +62,14 @@ class AgenteQLearningForaging(Agente):
         if random.random() < prob_random:
             return random.choice(self._todas_acoes())
 
-        # Seleção greedy determinística
         melhor_a = None
         melhor_q = -1e9
-        # Iteração determinística (ordem fixa) para comportamento consistente
         for a in self._todas_acoes():
             q = self._q_valor(estado, a)
             if q > melhor_q:
                 melhor_q = q
                 melhor_a = a
         
-        # Se nenhuma ação foi escolhida, usa a primeira
         if melhor_a is None:
             melhor_a = self._todas_acoes()[0]
         
@@ -105,7 +98,6 @@ class AgenteQLearningForaging(Agente):
 
         novo_estado = self._discretizar_estado(self.ultima_obs)
 
-        # Q-learning update
         accoes = self._todas_acoes()
         max_q_novo = max(self._q_valor(novo_estado, a) for a in accoes)
 
@@ -120,7 +112,6 @@ class AgenteQLearningForaging(Agente):
         print(f"A guardar Q-Table Foraging com {len(self.q)} estados conhecidos...")
         dados = []
         for estado, accoes in self.q.items():
-            # Converter tuplo de estado (7 elementos) para lista
             estado_lista = list(estado)
             for accao, valor in accoes.items():
                 ax, ay = accao
@@ -152,12 +143,9 @@ class AgenteQLearningForaging(Agente):
         for item in dados:
             e_lista = item.get("estado", [])
             
-            # Formato novo: 7 elementos
             if len(e_lista) == 7:
                 estado = tuple(e_lista)
-            # Formato antigo (3 elementos) - converter e assumir sem obstáculos (0,0,0,0)
             elif len(e_lista) == 3:
-                # carrying, dx, dy -> carrying, dx, dy, 0, 0, 0, 0
                 estado = (bool(e_lista[0]), int(e_lista[1]), int(e_lista[2]), 0, 0, 0, 0)
             else:
                 continue

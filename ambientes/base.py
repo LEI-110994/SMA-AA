@@ -2,15 +2,13 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Tuple, List, Dict
-
-# Representamos observações e acções de forma simples
 @dataclass
 class Observacao:
     dados: Dict
 
 @dataclass
 class Accao:
-    direccao: Tuple[int, int]  # (dx, dy) numa grelha
+    direccao: Tuple[int, int]
 
 class AmbienteBase(ABC):
     def __init__(self, largura: int, altura: int):

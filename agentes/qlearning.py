@@ -12,10 +12,9 @@ class AgenteQLearningFarol(Agente):
         super().__init__(agente_id)
         self.alpha = alpha
         self.gamma = gamma
-        self.epsilon = 1.0  # Começar com exploração total em modo learning
-        self.epsilon_min = 0.1  # Aumentado para manter mais exploração
-        self.epsilon_decay = 0.99995  # Decay mais lento para melhor exploração
-        # State: (dx_sinal, dy_sinal, obs_cima, obs_baixo, obs_esq, obs_dir)
+        self.epsilon = 1.0
+        self.epsilon_min = 0.1
+        self.epsilon_decay = 0.99995
         self.q: Dict[Tuple[int, int, int, int, int, int], Dict[Tuple[int, int], float]] = {}
         self.ultima_acao: Accao | None = None
         self.ultimo_estado: Tuple[int, int, int, int, int, int] | None = None
@@ -39,7 +38,6 @@ class AgenteQLearningFarol(Agente):
         estado = self._discretizar_estado(self.ultima_obs)
         a = self._escolher_acao(estado)
         
-        # Decaimento do epsilon a cada passo
         if self.modo == "learning" and self.epsilon > self.epsilon_min:
             self.epsilon *= self.epsilon_decay
 
@@ -56,8 +54,7 @@ class AgenteQLearningFarol(Agente):
 
         novo_estado = self._discretizar_estado(self.ultima_obs)
 
-        # Q-learning update
-        accoes = self._todas_acoes()
+            accoes = self._todas_acoes()
         max_q_novo = max(self._q_valor(novo_estado, a) for a in accoes)
 
         q_atual = self._q_valor(self.ultimo_estado, self.ultima_acao.direccao)
@@ -67,13 +64,10 @@ class AgenteQLearningFarol(Agente):
             self.q[self.ultimo_estado] = {}
         self.q[self.ultimo_estado][self.ultima_acao.direccao] = novo_q
 
-    # --- funções auxiliares para gravar / carregar Q-table ---
-
     def guardar_qtable(self, caminho: str) -> None:
         print(f"A guardar Q-Table Farol com {len(self.q)} estados conhecidos...")
         dados = []
         for estado, accoes in self.q.items():
-            # O estado agora é um tuplo de 6 elementos, convertemos para lista para o JSON
             estado_lista = list(estado)
             for accao, valor in accoes.items():
                 ax, ay = accao
@@ -106,12 +100,9 @@ class AgenteQLearningFarol(Agente):
         for item in dados:
             e_lista = item.get("estado", [])
             
-            # Formato novo: 6 inteiros (dx, dy, o1, o2, o3, o4)
             if len(e_lista) == 6:
                 estado = tuple(e_lista)
-            # Formatos antigos (ignorar ou adaptar se possível, mas melhor limpar)
             elif len(e_lista) == 2:
-                 # adaptar antigo (sem obstáculos) -> assume 0 obstáculos
                  estado = (e_lista[0], e_lista[1], 0, 0, 0, 0)
             else:
                 continue
@@ -127,24 +118,19 @@ class AgenteQLearningFarol(Agente):
         print(f"SUCESSO: Q-Table Farol carregada com {len(self.q)} estados.")
 
     def _escolher_acao(self, estado) -> Tuple[int, int]:
-        # Em modo learning, usamos o epsilon que decai
-        # Em modo test, usamos epsilon=0 (greedy puro)
         prob_random = self.epsilon if self.modo == "learning" else 0.0
         
         if random.random() < prob_random:
             return random.choice(self._todas_acoes())
 
-        # Seleção greedy determinística
         melhor_a = None
         melhor_q = -1e9
-        # Iteração determinística (ordem fixa) para comportamento consistente
         for a in self._todas_acoes():
             q = self._q_valor(estado, a)
             if q > melhor_q:
                 melhor_q = q
                 melhor_a = a
         
-        # Se nenhuma ação foi escolhida (nunca deveria acontecer), usa a primeira
         if melhor_a is None:
             melhor_a = self._todas_acoes()[0]
         

@@ -11,7 +11,6 @@ class AmbienteFarol(AmbienteBase):
     def __init__(self, largura: int, altura: int, usar_obstaculos: bool = False, raio_visao: int = 100):
         super().__init__(largura, altura)
         self.usar_obstaculos = usar_obstaculos
-        # Criar a grelha base e gerar obstáculos UMA VEZ
         self.grid_base = [[self.VAZIO for _ in range(largura)] for _ in range(altura)]
         self.pos_farol = (largura - 2, altura - 2)
         self.grid_base[self.pos_farol[1]][self.pos_farol[0]] = self.FAROL
@@ -21,18 +20,15 @@ class AmbienteFarol(AmbienteBase):
         if self.usar_obstaculos:
             self._colocar_obstaculos_simples()
         
-        # A grid atual começa como uma cópia da base
         self.grid = [linha[:] for linha in self.grid_base]
         self.pos_agentes = {}
 
     def _colocar_obstaculos_simples(self):
-        # Gera obstáculos na grid_base
         for x in range(2, self.largura - 2):
             if random.random() < 0.2:
                 self.grid_base[3][x] = self.OBSTACULO
 
     def reset(self, agentes: List) -> None:
-        # Restaurar a grid a partir da base (mantendo obstáculos fixos)
         self.grid = [linha[:] for linha in self.grid_base]
         self.pos_agentes.clear()
 

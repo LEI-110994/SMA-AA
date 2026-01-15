@@ -8,16 +8,14 @@ class Agente(ABC):
     def __init__(self, agente_id: int = 0):
         self.agente_id = agente_id
         self.ultima_obs: Observacao | None = None
-        self.modo = "learning"  # alterado pelo MotorDeSimulacao
+        self.modo = "learning"
         self.sensores: List[Sensor] = []
 
     @classmethod
-    def cria(cls, nome_do_ficheiro_parametros: str):  # não usamos ficheiro aqui
+    def cria(cls, nome_do_ficheiro_parametros: str):
         raise NotImplementedError
 
     def observacao(self, obs: Observacao) -> None:
-        # Aqui poderíamos processar a observação através dos sensores
-        # Por agora, assumimos que a observação já vem processada do ambiente
         self.ultima_obs = obs
 
     @abstractmethod
@@ -25,7 +23,6 @@ class Agente(ABC):
         pass
 
     def avaliacaoEstadoAtual(self, recompensa: float) -> None:
-        # por omissão não faz nada (para agentes fixos)
         pass
 
     def instala(self, sensor: Sensor) -> None:

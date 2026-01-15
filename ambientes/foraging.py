@@ -12,13 +12,11 @@ class AmbienteForaging(AmbienteBase):
 
     def __init__(self, largura: int, altura: int, num_recursos: int = 5, raio_visao: int = 2):
         super().__init__(largura, altura)
-        # 1. Configurar grid base
         self.grid_base = [[self.VAZIO for _ in range(largura)] for _ in range(altura)]
         self.pos_ninho = (largura // 2, altura // 2)
         self.grid_base[self.pos_ninho[1]][self.pos_ninho[0]] = self.NINHO
         self.num_recursos_iniciais = num_recursos
         
-        # 2. Gerar recursos UMA VEZ
         self.posicoes_recursos_iniciais = []
         colocados = 0
         while colocados < self.num_recursos_iniciais:
@@ -31,13 +29,11 @@ class AmbienteForaging(AmbienteBase):
         
         self.sensor = SensorVisao(raio=raio_visao)
         
-        # Estado atual
-        self.grid = [] # será preenchido no reset
+        self.grid = []
         self.pos_agentes: Dict = {}
         self.tem_recurso: Dict = {}
 
     def reset(self, agentes: List) -> None:
-        # 3. Restaurar grid a partir da base
         self.grid = [linha[:] for linha in self.grid_base]
         self.pos_agentes.clear()
         self.tem_recurso.clear()
@@ -47,19 +43,16 @@ class AmbienteForaging(AmbienteBase):
             self.tem_recurso[agente] = False
 
     def atualizacao(self) -> None:
-        # Contar recursos atuais
         conta_recursos = 0
         for y in range(self.altura):
             for x in range(self.largura):
                 if self.grid[y][x] == self.RECURSO:
                     conta_recursos += 1
         
-        # Respawn se houver poucos
         if conta_recursos < self.num_recursos_iniciais:
-            if random.random() < 0.1: # 10% de chance por frame de nascer um novo
+            if random.random() < 0.1:
                 x = random.randint(0, self.largura - 1)
                 y = random.randint(0, self.altura - 1)
-                # Só coloca se estiver vazio e não for ninho
                 if self.grid[y][x] == self.VAZIO:
                     self.grid[y][x] = self.RECURSO
 
@@ -71,7 +64,6 @@ class AmbienteForaging(AmbienteBase):
         min_dist = float('inf')
         nearest_dx, nearest_dy = 0, 0
         
-        # Procura global mas filtrada pelo sensor
         for ry in range(self.altura):
             for rx in range(self.largura):
                 if self.grid[ry][rx] == self.RECURSO:

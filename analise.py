@@ -61,11 +61,9 @@ def plot_metrics(csv_file):
         print("Ficheiro vazio ou inválido.")
         return
 
-    # Calcular estatísticas globais
     recompensa_media = sum(recompensas) / len(recompensas)
     passos_medios = sum(passos_lista) / len(passos_lista)
     
-    # Binning para muitos dados
     num_pontos = len(episodios)
     if num_pontos > 200:
         tamanho_grupo = max(1, num_pontos // 100)
@@ -131,7 +129,6 @@ def plot_metrics(csv_file):
     plt.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    # Ajuste para o suptitle não ficar cortado
     plt.subplots_adjust(top=0.88)
     
     output_file = csv_file.replace('.csv', '.png')
